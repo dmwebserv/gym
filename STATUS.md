@@ -3,7 +3,7 @@
 **Read this first when you pick this up.** It's the single page: what's decided, what's built, what's
 left, and where the detail lives.
 
-Last updated: **9 November 2026** · **v5.1 replaces the workout with the supplied 3-Day Gym Plan, fixes the iPhone 16 status-bar/Dynamic Island overlap, and gives the session a lighter UI.** Releases 1–4 and the data-safety work remain in place. **450 automated checks pass.**
+Last updated: **7 December 2026** · **v5.2 adds optional List/Cards session layouts, a focused swipeable exercise card, and a synced Skip today state.** Workout records remain additive and the existing List stays available. Active phones poll the shared room every 5 seconds; edits still upload after a short debounce. **463 automated checks pass.**
 
 ---
 

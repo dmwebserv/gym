@@ -174,7 +174,7 @@ const dayEx=n=>q(`DAYS.find(d=>d.n===${n}).ex.map(e=>e.name+'|'+e.sets)`);
   ok(/padding:calc\(env\(safe-area-inset-top, 0px\) \+ 18px\)/.test(html),
      'the body adds an explicit safe-area gap below the status bar');
   ok(/maximum-scale=1, user-scalable=no/.test(html), 'the app-like zoom restriction is intentionally retained');
-  ok(/const VERSION = 'session-v5-1'/.test(sw), 'the service-worker shell version was bumped so phones pick up the fix');
+  ok(/const VERSION = 'session-v5-2'/.test(sw), 'the service-worker shell version was bumped so phones pick up the fix');
   ok(/Strength A, Hypertrophy and Strength B/.test(manifest), 'the installed-app description names the new plan');
   await goDay(1);
   ok(!!$('.ladderbox') && !$('.ladderbox').open, 'the pull-up ladder remains, still collapsed by default');

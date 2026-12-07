@@ -1,0 +1,36 @@
+/* Cards-mode and skip-state checks against the real single-file app. */
+const { JSDOM } = require('jsdom');
+const fs = require('fs');
+const path = require('path');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const settings={v:5,onboarded:true,owner:'danny',sel:'danny',people:[{id:'danny',name:'Danny',color:'--p1',initial:'D'},{id:'kieran',name:'Kieran',color:'--p2',initial:'K'}],legacyMigrated:true,lastChoice:{},sync:{pin:'',room:''}};
+const dom=new JSDOM(html,{url:'https://example.org/',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.localStorage.setItem('gym:settings',JSON.stringify(settings));w.localStorage.setItem('gym:log:danny',JSON.stringify({lifts:{},ticks:{}}));w.localStorage.setItem('gym:log:kieran',JSON.stringify({lifts:{},ticks:{}}));w.scrollTo=()=>{};}});
+const w=dom.window,d=w.document,wait=ms=>new Promise(r=>setTimeout(r,ms)),q=s=>d.querySelector(s),tap=e=>e.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+let pass=0,fail=0;const ok=(x,label)=>{if(x){pass++;console.log('PASS '+label)}else{fail++;console.error('FAIL '+label)}};
+(async()=>{
+ await wait(450);w.eval("view='session';render();");await wait(100);
+ const before=w.localStorage.getItem('gym:log:danny');
+ tap(q('[data-session-mode="cards"]'));await wait(100);
+ ok(q('#sessionRoot').classList.contains('cards-mode'),'Cards mode activates without adding a start gate');
+ ok(d.querySelectorAll('.overview-item').length===w.eval('currentDay().ex.length'),'overview shows every planned exercise');
+ ok(w.localStorage.getItem('gym:log:danny')===before,'switching presentation does not alter workout data');
+ tap(q('.overview-item[data-card="0"]'));await wait(80);
+ ok(!!q('#focusCard'),'tapping a block opens its focused exercise card');
+ tap(q('[data-card-next]'));await wait(80);
+ ok(/Exercise 2 of/.test(q('#focusCard').textContent),'next moves to the next exercise card');
+ const touch=(el,type,x,y)=>{const ev=new w.Event(type,{bubbles:true,cancelable:true});Object.defineProperty(ev,'touches',{value:type==='touchend'?[]:[{clientX:x,clientY:y}]});Object.defineProperty(ev,'changedTouches',{value:[{clientX:x,clientY:y}]});el.dispatchEvent(ev);};
+ touch(q('#focusCard'),'touchstart',280,330);touch(q('#focusCard'),'touchend',170,330);await wait(100);
+ ok(/Exercise 3 of/.test(q('#focusCard').textContent),'left swipe advances a card without changing workout days');
+ tap(q('[data-card-overview]'));await wait(80);
+ tap(q('.overview-item[data-card="0"]'));await wait(80);
+ tap(q('[data-card-skip="0"]'));await wait(100);
+ ok(w.eval('skippedFor("danny",currentDay().n,todayKey()).includes(0)'),'skip is stored as a distinct status');
+ ok(w.eval('ticksFor("danny",currentDay().n,todayKey()).length===0'),'skip is not counted as completed');
+ ok(w.eval('logs.danny.ticks[tickKey(currentDay().n,todayKey())].ts>0'),'skip has a sync timestamp');
+ w.eval('S.sessionMode="list";render();');await wait(80);
+ ok(q('#sessionRoot').classList.contains('cards-mode')===false,'List mode remains available');
+ ok(w.eval('skippedFor("danny",currentDay().n,todayKey()).includes(0)'),'switching back preserves the skip');
+ tap(q('[data-session-mode="cards"]'));await wait(80);tap(q('.overview-item[data-card="0"]'));await wait(80);tap(q('[data-card-unskip="0"]'));await wait(80);
+ ok(!w.eval('skippedFor("danny",currentDay().n,todayKey()).includes(0)'),'undo skip action clears only the skip status');
+ console.log(`\n${pass} passed, ${fail} failed`);process.exitCode=fail?1:0;dom.window.close();
+})();

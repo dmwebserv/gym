@@ -288,6 +288,8 @@
   /* completed */
   li.ex.done{opacity:.52;}
   li.ex.done .name{text-decoration:line-through;text-decoration-thickness:1.5px;font-weight:600;}
+  li.ex.skipped{opacity:.8;border-left:2px dashed var(--muted);padding-left:9px;}
+  li.ex.skipped .cuttag{color:var(--muted);border:1px dashed var(--line)}
   li.ex.done .num .n{display:none;}
   li.ex.done .num .tk{display:inline;opacity:1;font-size:16px;}
   li.ex.done .num{opacity:1;}
@@ -966,6 +968,24 @@
     .sheet{animation:none;}
     li.ex.just-moved{animation:none;}
   }
+
+  /* Optional screen-fitted exercise cards; the original list remains intact. */
+  #sessionRoot.cards-mode>.eyebrow,#sessionRoot.cards-mode>h1,#sessionRoot.cards-mode>.focus,#sessionRoot.cards-mode>.stats,#sessionRoot.cards-mode>.restnote,#sessionRoot.cards-mode>.summary,#sessionRoot.cards-mode>.original-session-block{display:none!important;}
+  .card-shell{display:none;margin-top:10px;border:0;padding:0}.cards-mode .card-shell{display:block}.card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+  .card-heading,.card-progress{font:11px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+  .mode-switch{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}.mode-switch button{min-height:40px;padding:0 12px;border:0;background:transparent;color:var(--chalk);font-size:13px}
+  .mode-switch button[aria-pressed=true]{background:var(--accent);color:var(--base);font-weight:700}.card-progress{color:var(--muted);margin:0 0 10px}
+  .card-overview{display:grid;gap:7px}.overview-item{width:100%;display:grid;grid-template-columns:26px 1fr auto;gap:9px;align-items:center;text-align:left;padding:10px 12px;min-height:56px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--chalk);cursor:pointer}
+  .overview-item:active{transform:scale(.99)}.overview-item .oi-n{font:600 12px 'IBM Plex Mono',monospace;color:var(--accent)}.overview-item .oi-name{font-size:14px;font-weight:700;line-height:1.2}.overview-item .oi-sub{font:11px 'IBM Plex Mono',monospace;color:var(--muted);margin-top:3px}.overview-item .oi-state{font:10px 'IBM Plex Mono',monospace;color:var(--muted)}.overview-item.done{border-color:var(--accent)}.overview-item.done .oi-state{color:var(--accent)}.overview-item.skipped{opacity:.72;border-style:dashed}
+  .card-focus{min-height:min(420px,55vh);display:flex;flex-direction:column;justify-content:center;padding:22px 20px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px}
+  .card-kicker{font:11px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}.card-title{font-size:clamp(27px,8vw,38px);line-height:1.02;letter-spacing:-.03em;margin:16px 0 9px;text-transform:uppercase}.card-prescription{font:14px 'IBM Plex Mono',monospace;color:var(--muted)}
+  .card-last{margin:22px 0 13px;color:var(--muted);font:11px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase}.card-last strong{display:block;color:var(--chalk);font:600 25px 'IBM Plex Mono',monospace;margin-top:5px;letter-spacing:0}.card-best{font:11px 'IBM Plex Mono',monospace;color:var(--muted);margin:-6px 0 13px}.card-best b{color:var(--accent)}.contrast-high .card-best{color:var(--chalk)}.card-rest{padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font:12px 'IBM Plex Mono',monospace}.card-status{margin-top:13px;min-height:20px;color:var(--accent);font-size:13px;font-weight:600}
+  .card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}.card-actions .cta.primary{grid-column:1/-1}.card-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.card-nav button{min-height:44px;border:1px solid var(--line);background:transparent;color:var(--chalk);border-radius:4px;padding:0 12px}.card-dots{display:flex;gap:7px;align-items:center}.card-dots button{width:9px;height:9px;min-height:18px;padding:0;border:0;border-radius:50%;background:var(--line)}.card-dots button[aria-current=step]{background:var(--accent);transform:scale(1.2)}
+  .card-feedback{animation:card-confirm .32s cubic-bezier(.2,1.25,.35,1) both}
+  .overview-item:focus-visible,.card-nav button:focus-visible,.mode-switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .overview-item .oi-sub,.card-kicker,.card-prescription,.card-rest{color:var(--muted)}
+  .contrast-high .overview-item .oi-sub,.contrast-high .card-kicker,.contrast-high .card-prescription,.contrast-high .card-rest{color:var(--chalk);opacity:.88}@keyframes card-confirm{0%{transform:translateX(12px) scale(.99);opacity:.82}78%{transform:translateX(-1px) scale(1.006)}100%{transform:translateX(0) scale(1);opacity:1}}
+  @media(max-height:720px){.card-focus{min-height:0;padding:14px}.card-title{margin:10px 0 5px}.card-last{margin:12px 0 8px}}@media(prefers-reduced-motion:reduce){.card-feedback{animation:none!important}.overview-item:active{transform:none}}
 </style>
 </head>
 <body>
@@ -1040,7 +1060,7 @@ const PEOPLE_DEF = [
 ];
 
 const UNIT = 'kg';
-const APP_VERSION = '5.1';
+const APP_VERSION = '5.2';
 const EXPORT_SCHEMA = 2;
 const MAXW = 500;
 
@@ -1419,6 +1439,8 @@ let view = 'session';
 let lastRenderedDay = '';
 let selDayN = null;                 // selected program day number
 let sessionKey = '';                // for scroll preservation within a view
+let cardFocusIdx = null;
+let cardArrive = false;
 const logs = {};                    // pid → { lifts:{id:entry}, ticks:{'dow:date':{items:[],ts}} }
 let toastTimer = null;
 
@@ -1437,6 +1459,7 @@ function settingsDefault(){
     lastBackup:0,
     haptics:true,
     contrast:'normal',
+    sessionMode:'list',
     short:{},
     repsCleanedAt:0,
     sync:{ pin:'', room:'', lastSync:0, lastErr:'', busy:false, upTs:0, downTs:0, count:0 }
@@ -1518,10 +1541,10 @@ function liftsByCanon(pid, canon){
   return liftsOf(pid).filter(e => ids.has(e.ex));
 }
 function ticksFor(pid, dow, date){
-  const k = tickKey(dow, date);
-  const t = logOf(pid).ticks[k];
-  return t ? t.items.slice() : [];
+  const t = logOf(pid).ticks[tickKey(dow, date)];
+  return t ? (t.items || []).slice() : [];
 }
+function skippedFor(pid,dow,date){const t=logOf(pid).ticks[tickKey(dow,date)];return t&&Array.isArray(t.skipped)?t.skipped.slice():[];}
 
 function personStats(pid, canon){
   const list = liftsByCanon(pid, canon);
@@ -1825,6 +1848,7 @@ function dayRowHTML(day, idx, p, dayKey, keep){
   const chosen = chosenCanonFor(p.id, slotKey, e);
   const todayLift = todayLiftFor(p.id, day, idx);
   const done = ticksFor(p.id, day.n, todayKey()).includes(idx);
+  const skipped = skippedFor(p.id, day.n, todayKey()).includes(idx);
   const isBW = isBWChoice(e, chosen);
   const swapped = !!swapFor(p.id, day.n, todayKey(), idx);
 
@@ -1879,7 +1903,7 @@ function dayRowHTML(day, idx, p, dayKey, keep){
     e.supersetWith != null ? 'superset' : ''
   ].filter(Boolean).join(' · ');
 
-  return `<li class="ex ${done?'done':''}${cut?' cut':''}" data-i="${idx}" role="button" tabindex="0"
+  return `<li class="ex ${done?'done':''}${skipped?' skipped':''}${cut?' cut':''}" data-i="${idx}" role="button" tabindex="0"
       aria-label="${esc(e.name)}, ${esc(e.sets)}. Tap to log." aria-pressed="${done}">
     <span class="num">${
       reorderMode
@@ -1888,7 +1912,7 @@ function dayRowHTML(day, idx, p, dayKey, keep){
         : `<span class="n">${String(idx+1).padStart(2,'0')}</span>`
     }<span class="tk">✓</span></span>
     <span class="mid">
-      <span class="name">${esc(e.name)}${cut ? '<span class="cuttag">left out today</span>' : ''}</span>
+      <span class="name">${esc(e.name)}${cut ? '<span class="cuttag">left out today</span>' : ''}${skipped ? '<span class="cuttag">skipped today</span>' : ''}</span>
       <span class="meta">${esc(e.muscle)}${doing}</span>
       <span class="restline">${esc(e.rest || REST[e.type])}${line2 ? ' · ' + line2 : ''}</span>
     </span>
@@ -2078,6 +2102,8 @@ function renderSession(){
   setPersonAccent();
   const p = me();
   const day = currentDay();
+  if (sessionKey && sessionKey !== p.id + ':' + day.n) cardFocusIdx = null;
+  if (cardFocusIdx != null && cardFocusIdx >= day.ex.length) cardFocusIdx = null;
   const todayDow = new Date().getDay();
   const isToday = day.dow === todayDow;
   const dateStr = new Date().toLocaleDateString('en-GB', {weekday:'long',day:'numeric',month:'long'}).toUpperCase();
@@ -2113,7 +2139,6 @@ function renderSession(){
   const reorderNote = reorderMode
     ? '<div class="reorder-note">Use ▲ ▼ to arrange today. Your plan stays unchanged.</div>'
     : '';
-
   document.getElementById('app').innerHTML = `
     <div${renderAnimate ? ' class="anim"' : ''} id="sessionRoot">
       <div class="eyebrow"><span class="who">${esc(p.name)}</span> &nbsp;·&nbsp; ${eyebrow}</div>
@@ -2124,8 +2149,13 @@ function renderSession(){
       ${done.length === day.ex.length ? sessionSummaryHTML(p.id, day, date) : ''}
       ${rest}
 
-      <div class="block">
-        <div class="block-label">The session</div>
+      <div class="block card-shell">
+        <div class="card-top"><div class="card-heading">${esc(day.title)} · ${esc(p.name)}</div><div class="mode-switch"><button data-session-mode="list" aria-pressed="false">List</button><button data-session-mode="cards" aria-pressed="true">Cards</button></div></div>
+        <div class="card-progress">${done.length} DONE${skippedFor(p.id,day.n,date).length?` · ${skippedFor(p.id,day.n,date).length} SKIPPED`:''} · ${day.ex.length} EXERCISES</div>
+        ${cardFocusIdx===null?`<div class="card-overview">${order.map(i=>cardExerciseHTML(day,p,date,i)).join('')}</div>`:focusedCardHTML(day,p,date,cardFocusIdx)}
+      </div>
+      <div class="block original-session-block">
+        <div class="block-label" style="display:flex;justify-content:space-between;align-items:center"><span>The session</span><span class="mode-switch" aria-label="Session layout"><button data-session-mode="list" aria-pressed="${S.sessionMode!=='cards'}">List</button><button data-session-mode="cards" aria-pressed="${S.sessionMode==='cards'}">Cards</button></span></div>
         <div class="taphint">Tap a row to log</div>
         <div class="progress">
           <div class="bar"><span id="barfill"></span></div>
@@ -2156,7 +2186,21 @@ function renderSession(){
         ${backupNudgeHTML()}
       </footer>
     </div>`;
+  document.getElementById('sessionRoot').classList.toggle('cards-mode', S.sessionMode === 'cards');
+  cardArrive = false;
 
+  document.querySelectorAll('[data-session-mode]').forEach(b=>b.addEventListener('click',()=>{
+    S.sessionMode=b.dataset.sessionMode; cardFocusIdx=null; saveSettings(); buzz(10); render();
+  }));
+  document.querySelectorAll('.card-overview [data-card],.card-dots [data-card]').forEach(b=>b.addEventListener('click',()=>{cardFocusIdx=Number(b.dataset.card);cardArrive=true;render();}));
+  const cLog=document.querySelector('[data-card-log]');
+  if(cLog)cLog.addEventListener('click',()=>{const idx=Number(cLog.dataset.cardLog),e=day.ex[idx],canon=chosenCanonFor(p.id,slotKeyOf(day.n,idx),e);if(isBWChoice(e,canon)){toggleTick(day.n,date,idx);return;}openLogSheet(idx);});
+  document.querySelectorAll('[data-card-skip],[data-card-unskip]').forEach(b=>b.addEventListener('click',()=>markSkipped(Number(b.dataset.cardSkip||b.dataset.cardUnskip))));
+  document.querySelectorAll('[data-card-sub]').forEach(b=>b.addEventListener('click',()=>openSubsSheet(Number(b.dataset.cardSub))));
+  document.querySelectorAll('[data-card-uncheck]').forEach(b=>b.addEventListener('click',()=>toggleTick(day.n,date,Number(b.dataset.cardUncheck))));
+  document.querySelectorAll('[data-card-overview]').forEach(b=>b.addEventListener('click',()=>{cardFocusIdx=null;render();}));
+  document.querySelectorAll('[data-card-next]').forEach(b=>b.addEventListener('click',()=>{const n=Number(b.dataset.cardNext);cardFocusIdx=n>=day.ex.length?null:n;cardArrive=true;render();}));
+  document.querySelectorAll('[data-card-prev]').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;cardFocusIdx=Math.max(0,Number(b.dataset.cardPrev));cardArrive=true;render();}));
   paintSession(day, p, date, done);
 
   const list = document.getElementById('list');
@@ -2189,6 +2233,7 @@ function renderSession(){
   bindLadderPanel(p);
   bindLongPress();
   bindDaySwipe();
+  bindCardSwipe();
   if (scrollToTop) window.scrollTo(0,0);
   else window.scrollTo(0, prevScroll);
 }
@@ -2216,7 +2261,8 @@ function setTicks(dow, date, items){
   const t = logOf(p.id).ticks;
   const k = tickKey(dow, date);
   // always store (even empty) so a cleared day propagates through sync
-  t[k] = { items:items.slice(), ts:now() };
+  const prior=t[k]||{};
+  t[k] = Object.assign({},prior,{items:items.slice(),skipped:(prior.skipped||[]).filter(i=>!items.includes(i)),ts:now()});
   saveLog(p.id, true);
   render();
 }
@@ -2226,6 +2272,24 @@ function toggleTick(dow, date, idx){
   const cur = ticksFor(p.id, dow, date);
   const next = cur.includes(idx) ? cur.filter(x => x !== idx) : cur.concat([idx]).sort((a,b)=>a-b);
   setTicks(dow, date, next);
+}
+
+function markSkipped(idx){
+  const p=me(),day=currentDay(),date=todayKey(),cur=skippedFor(p.id,day.n,date),items=ticksFor(p.id,day.n,date);
+  const snap=snapshotBefore([p.id],true),skipped=cur.includes(idx)?cur.filter(x=>x!==idx):cur.concat([idx]).sort((a,b)=>a-b);
+  logOf(p.id).ticks[tickKey(day.n,date)]={items:items.filter(x=>x!==idx),skipped,ts:now()};
+  saveLog(p.id,true);registerUndo(snap);toast(skipped.includes(idx)?'Marked skipped today':'Skip removed',personDotColor(p.id),undoLast);buzz(14);render();
+}
+function cardStatusFor(pid,dow,date,idx){return ticksFor(pid,dow,date).includes(idx)?'done':skippedFor(pid,dow,date).includes(idx)?'skipped':'todo';}
+function cardExerciseHTML(day,p,date,idx){
+  const e=day.ex[idx],status=cardStatusFor(p.id,day.n,date,idx),canon=chosenCanonFor(p.id,slotKeyOf(day.n,idx),e),label=labelForCanon(canon,e),bw=isBWChoice(e,canon),today=todayLiftFor(p.id,day,idx),st=bw?null:personStats(p.id,canon),last=today||(st&&st.last),result=bw?(lastReps(last)?'BW × '+lastReps(last):'Bodyweight'):(last&&last.weight!=null?wFmt(last.weight)+' '+UNIT+(lastReps(last)?' × '+lastReps(last):''):'Not logged yet');
+  return `<button class="overview-item ${status}" data-card="${idx}" aria-label="${esc(label)}, ${status}. Open exercise card"><span class="oi-n">${String(idx+1).padStart(2,'0')}</span><span><span class="oi-name">${esc(label)}</span><span class="oi-sub">${esc(e.sets)} · ${esc(result)}</span></span><span class="oi-state">${status==='done'?'DONE':status==='skipped'?'SKIPPED':'›'}</span></button>`;
+}
+function focusedCardHTML(day,p,date,idx){
+  const e=day.ex[idx],status=cardStatusFor(p.id,day.n,date,idx),canon=chosenCanonFor(p.id,slotKeyOf(day.n,idx),e),label=labelForCanon(canon,e),bw=isBWChoice(e,canon),today=todayLiftFor(p.id,day,idx),st=bw?null:personStats(p.id,canon),last=today||(st&&st.last),result=bw?(lastReps(last)?'Bodyweight × '+lastReps(last):'Bodyweight'):(last&&last.weight!=null?wFmt(last.weight)+' '+UNIT+(lastReps(last)?' × '+lastReps(last):''):'No previous result'),canSub=!!(SUBS[e.canon]&&SUBS[e.canon].length),pb=st&&st.pb;
+  return `<div class="card-focus${cardArrive?' card-feedback':''}" id="focusCard"><div class="card-kicker">Exercise ${idx+1} of ${day.ex.length} · ${esc(e.muscle)}</div><h2 class="card-title">${esc(label)}</h2><div class="card-prescription">${esc(e.sets)}${e.perHand?' · per dumbbell':''}</div><div class="card-last">${today?'Logged today':'Last time'}<strong>${esc(result)}</strong></div>${pb?`<div class="card-best">PB · heaviest logged load <b>${wFmt(pb.weight)} ${UNIT}${lastReps(pb)?' × '+lastReps(pb):''}</b></div>`:''}<div class="card-rest">${esc(e.rest||REST[e.type])}</div><div class="card-status" aria-live="polite">${status==='done'?'Completed today':status==='skipped'?'Skipped today':'Not done yet'}</div>
+  <div class="card-actions"><button class="cta primary" data-card-log="${idx}" style="--pc:${personDotColor(p.id)}">${bw?(status==='done'?'Undo completion':'Mark complete'):'Log exercise'}</button>${status==='skipped'?`<button class="cta ghost" data-card-unskip="${idx}">Undo skip</button>`:status==='done'?`<button class="cta ghost" data-card-uncheck="${idx}">Undo completion</button>`:`<button class="cta ghost" data-card-skip="${idx}">Skip today</button>`}${canSub?`<button class="cta ghost" data-card-sub="${idx}">Machine taken?</button>`:''}</div>
+  <div class="card-nav"><button data-card-overview>Overview</button><button data-card-prev="${idx-1}" ${idx===0?'disabled':''}>‹ Prev</button><div class="card-dots">${day.ex.map((_,i)=>`<button data-card="${i}" aria-label="Exercise ${i+1}" aria-current="${i===idx?'step':'false'}"></button>`).join('')}</div><button data-card-next="${idx+1}">${idx===day.ex.length-1?'Overview':'Next ›'}</button></div></div>`;
 }
 
 /* ---------------- sync status line for footer ---------------- */
@@ -2672,7 +2736,8 @@ function writeLift(idx, targets, payload){
     logOf(t.id).lifts[eid] = entry;
     const done = ticksFor(t.id, day.n, date);
     if (!done.includes(idx)){
-      logOf(t.id).ticks[tickKey(day.n, date)] = { items:done.concat([idx]).sort((a,b)=>a-b), ts:now() };
+      const tk=tickKey(day.n,date),prior=logOf(t.id).ticks[tk]||{};
+      logOf(t.id).ticks[tk] = Object.assign({},prior,{items:done.concat([idx]).sort((a,b)=>a-b),skipped:(prior.skipped||[]).filter(i=>i!==idx),ts:now()});
     }
     saveLog(t.id, true);
   }
@@ -3362,7 +3427,7 @@ function openHistory(ex){
         <div class="statcard"><span class="v" style="color:${colorVar}">${entries.length}</span><span class="k">sessions</span></div>
         <div class="statcard"><span class="v" style="color:${colorVar}">${pb ? wFmt(pb.weight) + (lastReps(pb) ? '×' + lastReps(pb) : '') : '—'}</span><span class="k">best set</span></div>
       </div>
-      ${entries.length >= 2 ? `<div style="margin-top:16px;text-align:center">${sparkSVG(entries.map(e=>e.weight)).replace('<span class="spark"','<span class="spark" style="width:100%;height:46px"')}</div>` : ''}
+      ${entries.length >= 2 ? `<div style="margin-top:16px"><div aria-label="Trend of logged weights over time, in ${UNIT}">${sparkSVG(entries.map(e=>e.weight))}</div><div style="margin-top:6px;font:10px 'IBM Plex Mono',monospace;color:var(--muted)">Logged weight over time · ${UNIT.toUpperCase()} · oldest → newest</div></div>` : ''}
     </div>
     <div class="modal-sec"><span class="lbl">Every logged session — tap one to edit or delete it</span>${hist || '<div class="empty">Nothing yet.</div>'}</div>`;
 
@@ -4056,16 +4121,24 @@ function dayStep(dir){
   buzz(12);
   render();
 }
+function bindCardSwipe(){
+  const card=document.getElementById('focusCard'); if(!card) return;
+  let x0=0,y0=0,tracking=false;
+  card.addEventListener('touchstart',ev=>{if(ev.touches.length!==1)return; x0=ev.touches[0].clientX;y0=ev.touches[0].clientY;tracking=true;},{passive:true});
+  card.addEventListener('touchend',ev=>{if(!tracking)return;tracking=false;const t=ev.changedTouches&&ev.changedTouches[0];if(!t)return;const dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.5)return;const count=currentDay().ex.length;cardFocusIdx=Math.max(0,Math.min(count-1,cardFocusIdx+(dx<0?1:-1)));cardArrive=true;buzz(10);render();},{passive:true});
+}
 function bindDaySwipe(){
   const root = document.getElementById('sessionRoot');
   if (!root) return;
   let x0 = 0, y0 = 0, t0 = 0, tracking = false;
   root.addEventListener('touchstart', ev => {
+    if (ev.target.closest('.card-shell')) { tracking = false; return; }
     if (ev.touches.length !== 1 || document.getElementById('overlayroot').innerHTML){ tracking = false; return; }
     const t = ev.touches[0];
     x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); tracking = true;
   }, { passive:true });
   root.addEventListener('touchend', ev => {
+    if (ev.target.closest('.card-shell')) { tracking = false; return; }
     if (!tracking) return;
     tracking = false;
     const t = ev.changedTouches && ev.changedTouches[0];
@@ -4433,7 +4506,7 @@ async function doSync(manual, secretOverride){
       for (const k of Object.keys(logOf(p.id).ticks)){
         const t = logOf(p.id).ticks[k];
         const [dow, date] = k.split(':');
-        all.push({ id:'t:' + p.id + ':' + dow + ':' + date, pid:p.id, ts:t.ts, data:{ kind:'tick', pid:p.id, dow:+dow, date, items:t.items, ts:t.ts } });
+        all.push({ id:'t:' + p.id + ':' + dow + ':' + date, pid:p.id, ts:t.ts, data:{ kind:'tick', pid:p.id, dow:+dow, date, items:t.items, skipped:t.skipped||[], ts:t.ts } });
       }
     }
     const rows = full ? all : all.filter(r => (r.ts || 0) > upTs);
@@ -4464,7 +4537,7 @@ async function doSync(manual, secretOverride){
         const pid = d.pid, key = tickKey(d.dow, d.date);
         const t = logOf(pid).ticks[key];
         if (!t || d.ts > t.ts){
-          logOf(pid).ticks[key] = { items:(d.items||[]).slice(), ts:d.ts };
+          logOf(pid).ticks[key] = { items:(d.items||[]).slice(), skipped:(d.skipped||[]).slice(), ts:d.ts };
           changed++;
         }
       } else if (d.id && d.ts){
@@ -4654,7 +4727,7 @@ function applyStartTab(){
     if (document.hidden) return;
     if (lastRenderedDay !== todayKey()){ lastRenderedDay = todayKey(); render(); }
     if (syncConfigured() && S.sync.pin && !syncInFlight) doSync(false);
-  }, 60000);
+  }, 5000);
 })();
 </script>
 </body>

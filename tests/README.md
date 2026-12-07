@@ -13,13 +13,14 @@ node release2.js      # exact PDF plan, historical PBs, new lifts, safe area, si
 node release3.js      # the shell that ships, splash, offline, install, theme, first run    (46 checks)
 node release4.js      # Progress views, session summary, PB moment, gym-floor tools          (93 checks)
 node restore.js       # restore from backup: merge rules, no resurrection, undoable         (20 checks)
-node sync.js          # two phones, one room: no data loss, deletes stick, offline catches up (23 checks)
+node sync.js          # two phones, one room: data, ticks/skips, deletes and offline catch-up (24 checks)
+node cards.js         # card mode, swipe, overview/focus, skip state, safe presentation toggle (12 checks)
 node interaction.js   # every class has a rule, taps look tappable, ladder, swiping          (47 checks)
 node polish.js        # undo everywhere, arranging rows, full-width notices, smoothness        (52 checks)
 node upgrade.js       # a phone full of old data boots into the new code unharmed            (16 checks)
 ```
 
-**450 checks, roughly 90 seconds.** Run all nine before merging anything that touches `index.html`.
+**463 checks, roughly 90 seconds.** Run all ten before merging anything that touches `index.html`.
 
 `release1.js` is deliberately day-agnostic: it works out which session the app opens on and asserts
 against that, so it passes on a Monday, Wednesday or Friday.
