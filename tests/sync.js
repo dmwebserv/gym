@@ -80,14 +80,15 @@ function phone(server, label, preload){
   console.log('\n=== A logs a lift; B receives it ===');
   const today = new Date().toLocaleDateString('en-CA');
   A.q(`logOf('danny').lifts['l:danny:leg-press:${today}'] = {id:'l:danny:leg-press:${today}',kind:'lift',pid:'danny',ex:'leg-press',name:'Leg Press',date:'${today}',weight:80,reps:[8],repsMode:'last',ts:Date.now(),day:1};
-       logOf('danny').ticks['1:${today}'] = {items:[0],ts:Date.now()};
+       logOf('danny').ticks['1:${today}'] = {items:[0],skipped:[1],ts:Date.now()};
        saveLog('danny', true);`);
   await A.sync(false);
   ok(A.sent() === 2, 'A sends only what changed — the new lift and the tick', A.sent() + ' rows');
   await B.sync(false);
   ok(!!B.log('danny').lifts[`l:danny:leg-press:${today}`], "B now has A's lift");
   ok(B.log('danny').lifts[`l:danny:leg-press:${today}`].weight === 80, 'with the right weight');
-  ok(B.log('danny').ticks[`1:${today}`].items.includes(0), "and A's tick");
+  ok(B.log('danny').ticks[`1:${today}`].items.includes(0), "and A's completed tick");
+  ok(B.log('danny').ticks[`1:${today}`].skipped.includes(1), "and A's skipped exercise arrives separately");
 
   console.log('\n=== and it does not re-send old rows on every sync ===');
   await A.sync(false);
